@@ -10,6 +10,8 @@ The work spans assistant behavior and instruction following, language and speech
 
 **Project technologies:** C++20, Python, Telegram/TDLib, local LLM inference, Docker, Windows, and Linux/WSL.
 
+**Related open source:** [ACTA — AI Agent Audit Framework](https://github.com/Devilumen/devcore-acta). The idea behind this project's tests, packaged as a tool for any agent: judge it by what it did, not by what it said.
+
 > The assistant's source code, private conversations, prompts, and internal implementation are not published in this repository.
 
 ## Assistant Capabilities
@@ -156,7 +158,7 @@ Two synthetic examples (no private data): for a close-up photo of a cat it answe
 
 After several rounds of experiments, the codebase still carried disabled features, dead code, and one shared memory store for every conversation. I first took a full snapshot and mapped the dependencies. Then I removed three unused subsystems and about 3,600 lines of dead code, gave each conversation its own memory, and restricted tools that could cross between chats. Every finding from an independent code audit was verified before it was fixed.
 
-The codebase ended up slightly smaller (120 → 108 source files) while gaining reliability logic, a sandbox, and tests (279 → 295 at the time of the cleanup; 402 today). In the sandbox, the same scenarios got 16% faster.
+The codebase ended up slightly smaller (120 → 108 source files) while gaining reliability logic, a sandbox, and tests (279 → 295 at the time of the cleanup; 522 today). In the sandbox, the same scenarios got 16% faster.
 
 Later the core turn loop itself, now called **DEVCORE**, was refactored in six reviewed steps under 52 golden traces that had to match byte for byte after every step. It lost all of its `goto` jumps, and a live comparison with the earlier baseline showed the same behaviour and speed.
 
@@ -189,7 +191,7 @@ A code review of the memory pipeline found several ways to lose or corrupt saved
 - **Cleaner summaries:** the model's internal reasoning and previously retrieved memory pages are no longer summarized again as if they were new events.
 - **Atomic writes:** a corrupted snapshot no longer blocks a conversation, and each turn is capped at a fixed number of model requests.
 
-The application now has **402 automated tests** (26 November 2026), including 52 golden traces of the turn loop. They run without live services. Another 23 integration tests need the running model, speech services or a real Telegram account and are run separately.
+The application now has **522 automated tests** (29 November 2026), including 51 golden traces of the turn loop. They run without live services. Another 24 integration tests need the running model, speech services or a real Telegram account and are run separately.
 
 ## Observations and Limitations
 
@@ -201,7 +203,7 @@ The size check before each request is a conservative estimate based on the amoun
 
 **Access during testing:** The assistant runs in owner-only mode: it talks to one authorized user.
 
-- **Covered by automated tests:** each chat has its own memory folder and history; image descriptions are cached per chat (a leak between chats through a shared cache was found and closed with a test); the chat list shows only the current chat; forwarding goes only to the owner.
+- **Covered by automated tests:** each chat has its own memory folder and history; image descriptions are cached per chat (a leak between chats through a shared cache was found and closed with a test); the chat list shows only the current chat; forwarding goes only to the owner; every link is checked before it is shown or sent: the real host behind a link label is shown, link previews are off, and blocked or ambiguous addresses are refused. A link is never called "safe", only "no warning signs", "not checked" or "blocked".
 - **Not tested yet:** live use with more than one real person, and the full set of actions involving other users.
 - **Not implemented:** a memory per person that spans several chats.
 

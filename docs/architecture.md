@@ -1,6 +1,6 @@
 # Rebuilding Without Breaking: AI System Architecture and Refactoring
 
-*Cleaning up a local AI assistant: 3,500+ dead lines removed, 400+ tests that run without live services, and a rewritten core.*
+*Cleaning up a local AI assistant: 3,500+ dead lines removed, 500+ tests that run without live services, and a rewritten core.*
 
 This document describes how I cleaned up my assistant's codebase after several rounds of experiments: I removed what it no longer needed and made the rest reliable enough to measure and extend. It complements the [main case study](../README.md). Source code is not published; the numbers come from the project's version history.
 
@@ -59,7 +59,7 @@ The dead-code commit alone removed **3,555 lines**.
 | Sandbox turn time, 4 scenarios | 445 s | 374 s (−16%) |
 | Memory save (sandbox, 27B model) | 119 s | 66 s on average |
 
-By 26 November the suite had grown to **402 tests** that run without live services, 52 of them golden traces of the turn loop (see [Core refactor](#core-refactor-devcore) below); 23 more integration tests need live services.
+By 26 November the suite had grown to **402 tests** that run without live services, 52 of them golden traces of the turn loop (see [Core refactor](#core-refactor-devcore) below); 23 more integration tests need live services. By 29 November there were 522 and 24.
 
 The application lost about 3,600 lines of dead or unused code. It gained roughly as many lines of reliability logic, isolation, a sandbox and tests, so the codebase ended up slightly smaller while doing more.
 
