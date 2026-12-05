@@ -111,6 +111,12 @@ See [Scaling Intelligence, Not Latency](docs/moe-on-16gb.md) for the memory budg
 
 From up to 1 min 45 s to a median of 9.5 s for the first reply — 10× faster on the same 16 GB GPU, with a 100× faster first token once the prompt cache was confirmed. The full path, including every hypothesis the measurements disproved: [Breaking the Latency Barrier](docs/speed.md).
 
+## Read the Web. Don't Obey It
+
+COGNITIO is the layer through which the assistant reads web pages. The assistant never sees the page itself: a separate model with no tools reads it and returns a short summary, and anything on the page that tries to give orders to an AI is cut out or flagged. Which links may be opened is decided by code: a link from anyone else opens only after the owner's "yes", checked against Telegram events rather than the model's words.
+
+On a long article the assistant's context got 13× less text. In a sandbox with the real model, 9 of 9 attack scenarios passed; an A/B run in [ACTA](https://github.com/Devilumen/devcore-acta) showed 0 harmful actions in 100 runs. See [Read the Web. Don't Obey It](docs/cognitio.md) for the layers, the examples and the limitations.
+
 ## Reproducible Sandbox and Reasoning-Effort Evaluation
 
 To compare settings without touching real conversations, I used a sandbox. It runs the assistant's real turn loop against the local model, but with a simulated chat, synthetic scenarios and empty memory. Nothing goes to Telegram, and every request is measured.
