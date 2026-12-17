@@ -89,6 +89,8 @@ Some examples.
 
 Not every finding is fixed at once. The implementer ranks them by risk for what is enabled right now. For example, a leak between chats is critical when the assistant is allowed many chats, but unreachable in "owner only" mode. Such items are written down as a condition: "close before access is widened".
 
+**Since then.** The table above covers the reviews up to the end of November. The same loop went on: by 18 December 2026 the auditor had written 89 review reports, 41 of them on [MEMORIA](memoria.md), the memory of people, where each of the 8 stages went through review before the next one started. The findings of this later period were not counted the same way, so they are not added to the table.
+
 ## What Did Not Work Right Away
 
 - **The implementer is confidently wrong about its own code.** Twice in one day it wrote "checked, safe" where the auditor then found a serious hole. Self-review is useful — it found 6 problems — but it does not replace an independent review.

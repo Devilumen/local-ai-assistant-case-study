@@ -22,6 +22,7 @@ Within its configured permissions, the assistant can select and use tools for co
 - **Telegram actions:** Send and edit messages, use stickers and reactions, and create and send voice messages.
 - **Interaction management:** Use available chat and user actions, including blocking, subject to system configuration and restrictions.
 - **Memory retrieval:** Search for relevant records about people, events, and previous conversations.
+- **Memory of people:** Recognize a person across chats and recall what they said about themselves, with the source of every fact and rules for where it may be known.
 - **Context preservation:** Summarize conversations and update working memory for future use.
 - **Voice interaction:** Convert prepared text into speech and send it through Telegram.
 - **Speech recognition:** Transcribe incoming voice notes and respond to what was said.
@@ -53,13 +54,19 @@ Here, **decision-making** means selecting a response or an available action base
 
 Comparing transcripts with the character instructions showed that the local model often reproduced the example lines from the instructions almost word for word, instead of treating them as an illustration of style. Responses to similar situations therefore followed one fixed pattern.
 
-A revised approach describes the character's conversational *moves* rather than ready-made lines, and marks every example as "the move, not the words". It is being evaluated in the sandbox against the current version; no results are reported yet.
+A revised approach describes the character's conversational *moves* rather than ready-made lines, and marks every example as "the move, not the words". A blind A/B on the 27B model showed no difference beyond noise: the model copied even the examples marked as moves. Further character work is postponed.
 
 ## Memory of Conversation Partners
 
-The assistant can store information about people and previous conversations, then search for related memories during interaction.
+Each chat has its own conversation history and its own diary memory, so information from one conversation is not retrieved in another. When a memory search finds nothing, the assistant says it does not remember instead of filling in the gaps; this is covered by tests.
 
-Each chat has its own conversation history and its own memory, so information from one conversation is not retrieved in another. When a memory search finds nothing, the assistant now says it does not remember instead of filling in the gaps; this is covered by tests. A separate memory per person, across several chats, is not implemented yet.
+## MEMORIA
+
+#### Beyond RAG
+
+On top of the per-chat diary, **MEMORIA** remembers people. A person is recognized by their Telegram ID rather than their name, and every fact keeps its source: the chat, the message and the exact quote. What was said in a group may be known in that group, in that person's private chat and by the owner; what was said in private stays there. MEMORIA also keeps unfinished stories: it does not ask again after "it went fine" and does not bring up a topic after "I don't want to talk about it".
+
+When a story was told in another chat, the assistant recognized it 7/10 times instead of 0/10, with 0 invented outcomes in 24 answers. See [MEMORIA](docs/memoria.md) for the layers, the permissions, the results and the limitations.
 
 ## Deployment Challenge
 
@@ -164,7 +171,7 @@ Two synthetic examples (no private data): for a close-up photo of a cat it answe
 
 After several rounds of experiments, the codebase still carried disabled features, dead code, and one shared memory store for every conversation. I first took a full snapshot and mapped the dependencies. Then I removed three unused subsystems and about 3,600 lines of dead code, gave each conversation its own memory, and restricted tools that could cross between chats. Every finding from an independent code audit was verified before it was fixed.
 
-The codebase ended up slightly smaller (120 → 108 source files) while gaining reliability logic, a sandbox, and tests (279 → 295 at the time of the cleanup; 522 today). In the sandbox, the same scenarios got 16% faster.
+The codebase ended up slightly smaller (120 → 108 source files) while gaining reliability logic, a sandbox, and tests (279 → 295 at the time of the cleanup; more than 1,000 today). In the sandbox, the same scenarios got 16% faster.
 
 Later the core turn loop itself, now called **DEVCORE**, was refactored in six reviewed steps under 52 golden traces that had to match byte for byte after every step. It lost all of its `goto` jumps, and a live comparison with the earlier baseline showed the same behaviour and speed.
 
@@ -197,7 +204,7 @@ A code review of the memory pipeline found several ways to lose or corrupt saved
 - **Cleaner summaries:** the model's internal reasoning and previously retrieved memory pages are no longer summarized again as if they were new events.
 - **Atomic writes:** a corrupted snapshot no longer blocks a conversation, and each turn is capped at a fixed number of model requests.
 
-The application now has **522 automated tests** (29 November 2026), including 51 golden traces of the turn loop. They run without live services. Another 24 integration tests need the running model, speech services or a real Telegram account and are run separately.
+The application now has **more than 1,000 automated tests** (December 2026), including 113 golden traces of the turn loop. They run without live services. Integration tests that need the running model, speech services or a real Telegram account are run separately.
 
 ## Observations and Limitations
 
@@ -207,11 +214,10 @@ This was one test under specific conditions, not a guarantee that every workload
 
 The size check before each request is a conservative estimate based on the amount of text sent, not an exact tokenizer count.
 
-**Access during testing:** The assistant runs in owner-only mode: it talks to one authorized user.
+**Access during testing:** In private chats the assistant talks only to its owner. Since 13 December 2026 it also takes part in one closed pilot group whose members agreed to it.
 
 - **Covered by automated tests:** each chat has its own memory folder and history; image descriptions are cached per chat (a leak between chats through a shared cache was found and closed with a test); the chat list shows only the current chat; forwarding goes only to the owner; every link is checked before it is shown or sent: the real host behind a link label is shown, link previews are off, and blocked or ambiguous addresses are refused. A link is never called "safe", only "no warning signs", "not checked" or "blocked".
-- **Not tested yet:** live use with more than one real person, and the full set of actions involving other users.
-- **Not implemented:** a memory per person that spans several chats.
+- **Tested in one closed group only:** live use with more than one real person. Open access and the full set of actions involving other users are not tested yet.
 
 ## What I Learned
 
@@ -229,6 +235,7 @@ The size check before each request is a conservative estimate based on the amoun
 ## Next Steps
 
 - Fit the whole model on the GPU, then re-test speculative decoding and higher reasoning effort.
-- Evaluate the behavior-based character instructions against the current version.
+- Teach the assistant to keep "what you told me" apart from "what I think about you".
+- Extend the group pilot to two or three people.
 - Reduce latency from memory searches that run on almost every turn.
 - Develop a mechanism for modeling the assistant's emotional state, influencing its conversational style and reactions according to dialogue context.

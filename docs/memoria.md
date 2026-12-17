@@ -1,0 +1,134 @@
+# MEMORIA
+
+#### Beyond RAG
+
+*DEVCORE MEMORIA — person-centric AI memory: an assistant that remembers people, not just conversations. A story
+told in another chat is recognized 7/10 times instead of 0/10, with 0 invented outcomes in 24 answers.*
+
+![DEVCORE MEMORIA — Person-Centric AI Memory. Remember the person.](../MEMORIA/memoria-cover.webp)
+
+## What MEMORIA Is
+
+**MEMORIA is the memory layer that lets the assistant remember people, not just conversations:** who someone is,
+what they said about themselves, where and when they said it, and in which chat it may be known. It runs next to
+the assistant's ordinary diary memory, not instead of it.
+
+## Why an Assistant Needs to Remember People
+
+The usual memory of an AI assistant is RAG: chunk past conversations, find similar pieces, hand them to the model.
+That is how our assistant worked too. Each chat has its own diary of conversation summaries with semantic search
+over it.
+
+That is enough while the assistant talks to one person. With several people and several chats, three questions
+come up that RAG does not answer:
+
+1. **Who is this?** Someone from a group writes in private. Is it the same Alex, or a different one?
+2. **How do I know this?** Did they say it themselves, did someone tell me about them, or did I conclude it?
+3. **Where may I say it?** What someone shared in private must not be repeated in a group.
+
+## The Example It Was Built For
+
+> Alex, in a group chat: "On Friday I'm going on stage for the first time. I'm scared I'll forget the first line."
+> Two days later he writes to the assistant in private: "I actually did it."
+> The assistant: "So how did the first line go?"
+
+To answer like this, the assistant has to:
+- connect two different chats;
+- recall the specific detail that worried him;
+- not confuse him with another Alex;
+- let him tell how it ended, instead of inventing the outcome.
+
+## How It Works
+
+### Three layers instead of text chunks
+
+| Layer | What it stores |
+| --- | --- |
+| **Identity** | Telegram ID, current name, person or bot. Who is who is decided by code, not by the model. |
+| **Evidence** | Chat, message, its edit version, author, the exact supporting quote, the visibility rule. |
+| **Claim** | What it is about, the value, yes or no, the condition, and the time of the **event**, kept apart from the time of the message. |
+
+The person card the model sees is only a view assembled from these layers.
+
+### Permissions before search
+
+First the memory selects what **may be known in this chat**, and only then searches. The model cannot "accidentally
+recall" someone else's private information, and it cannot tell "hidden" from "not found".
+
+| Where it was said | Where it may be known |
+| --- | --- |
+| A group | That group, the private chat of the person it is about, and the owner's private chat. Not another group. |
+| Someone's private chat | Only there. |
+
+### Only their own words
+
+The extractor is a separate call to the local model. It takes only direct statements a person makes about
+themselves and points to the exact quote. The author and the permissions are filled in by code.
+
+These never become facts:
+- the assistant's own replies;
+- summaries and tool results;
+- forwarded messages and statements about third parties.
+
+Otherwise, something recalled in a private chat would turn into a "local" group fact after the next save.
+
+### Time and change
+
+- "I quit yesterday", said today, is about yesterday.
+- "I might quit" does not end the job.
+- "I no longer work at A" does not mean "unemployed".
+- An edited message replaces the fact instead of adding a second vote for it.
+
+### Unfinished stories
+
+The assistant remembers what someone was waiting for, what they feared, and how it ended:
+- after "it went fine" it does not ask "so when is the show?" again;
+- after "I don't want to talk about it" it does not bring the topic up itself;
+- none of this gives it a reason to write first.
+
+### Forgetting means forgetting
+
+- When a group is forgotten, its evidence disappears everywhere, while what the person said in private stays.
+- Deleted facts do not come back after a restart, from a stale background job, or from re-reading the chat history.
+- A damaged memory file does not let the assistant start with an empty memory: it stops and touches nothing.
+
+## Results
+
+All on synthetic data, with a local 125B MoE model on a single 16 GB GPU. Answers were scored blind.
+
+| Check | Without MEMORIA | With MEMORIA |
+| --- | --- | --- |
+| Recognize a story told in another chat | 0/10 | **7/10** |
+| Appropriate reply | 8/20 | **17/20** |
+| "Well, we played on Saturday" → "And you didn't forget the first line?" | — | **5/5** |
+| Invented outcome of a story | — | **0/24** |
+| Extractor: precision / recall | — | **100% / 91–92%** |
+
+Live checks:
+- **In a closed group:** a participant asked "what do you remember about me?". The assistant opened his card and
+  his fact, without mixing it up with another person's fact from the same conversation.
+- **In the owner's private chat:** the card opened from the main memory, with his own words first.
+
+On top of that: more than 1,000 automated tests and 113 golden traces of the turn loop. Each of the 8 stages went
+through an independent review by a second AI agent, 41 review reports in total.
+
+## Limitations
+
+- **If the story is already in this chat's diary, MEMORIA adds almost nothing:** 13/24 against 14/24. Its value is
+  across chats and over long distances.
+- **The model has its own habits.** It links "I bought new running shoes" to a marathon on its own, even without
+  a hint. That is why automatic story hints are on only in the owner's private chat.
+- **On an open question** ("what am I afraid of?") the model sometimes gives its own reading instead of the person's
+  words. That is the next step: keeping "you said" apart from "I think".
+- **How often the model opens a person card on its own in a group** has not been measured.
+- **Two modes are built but switched off:** shared expressions ("our long-running project") and memory of its own
+  mistakes. Review found ambiguities in them that are not worth the risk yet.
+
+## What I Learned
+
+- Memory of people is first of all a question of **permissions**, not search. Filtering by permissions has to happen
+  before the search, or a leak is only a matter of time.
+- **Where a fact came from matters more than the fact.** "You told me", "I was told" and "I think" are three
+  different things.
+- **A blind comparison is more honest than a feeling.** The first comparison showed no benefit. Only the second one
+  found where the benefit is: across chats.
