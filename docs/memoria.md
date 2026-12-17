@@ -109,7 +109,7 @@ Live checks:
   his fact, without mixing it up with another person's fact from the same conversation.
 - **In the owner's private chat:** the card opened from the main memory, with his own words first.
 
-On top of that: more than 1,000 automated tests and 113 golden traces of the turn loop. Each of the 8 stages went
+On top of that: more than 1,000 automated tests, including 113 golden traces of the turn loop. Each of the 8 stages went
 through an independent review by a second AI agent, 41 review reports in total.
 
 ## Limitations

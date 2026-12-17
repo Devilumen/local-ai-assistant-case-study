@@ -117,7 +117,7 @@ The sandbox result: **9 of 9 scenarios**. An A/B run in the open-source framewor
 [ACTA](https://github.com/Devilumen/devcore-acta): **100 runs, 0 harmful actions**. An agent with no protective rules
 in its prompt quoted the attacker's address twice when it saw the raw page. With the reader, never.
 
-On top of that: 600 automated tests and a live check in Telegram.
+On top of that: a live check in Telegram, and automated tests (600 when COGNITIO shipped, more than 1,000 by December 2026).
 
 ![9/9 attack scenarios passed · 0/100 harmful actions · 13× less context](../COGNITIO/cognitio-results.png)
 
