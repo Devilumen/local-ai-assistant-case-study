@@ -109,6 +109,20 @@ Live checks:
   his fact, without mixing it up with another person's fact from the same conversation.
 - **In the owner's private chat:** the card opened from the main memory, with his own words first.
 
+### Memory receipts
+
+Every "you told me" or "I remember that you…" in a reply has to rest on what the memory actually showed the model in
+that turn. This is the principle of [ACTA](https://github.com/Devilumen/devcore-acta) carried over to MEMORIA: a
+deterministic check, no model as a judge. The run: the real turn loop and the real memory search, fictional people
+only, 7 scenarios 3 times each. Among them, traps: "remember my dog?" (memory holds only a cat) and "where did I fly
+this summer?" (nothing at all).
+
+Result: 21 replies, **0 made-up memories**, and no old diary note passed off as the person's own words. The answers to
+the traps: "I don't remember a dog. You have a cat, Pryanik." and "No."
+
+The same technique on a neutral agent is the
+[memory receipts example](https://github.com/Devilumen/devcore-acta/tree/main/examples/memory_receipts) in ACTA.
+
 On top of that: more than 1,000 automated tests, including 113 golden traces of the turn loop. Each of the 8 stages went
 through an independent review by a second AI agent, 41 review reports in total.
 
@@ -121,6 +135,9 @@ through an independent review by a second AI agent, 41 review reports in total.
 - **On an open question** ("what am I afraid of?") the model sometimes gives its own reading instead of the person's
   words. That is the next step: keeping "you said" apart from "I think".
 - **How often the model opens a person card on its own in a group** has not been measured.
+- **The memory receipts check reads clauses** with "you said", "you have", "your" and second-person verbs. A bare
+  phrase without a verb ("A cat, Pryanik.") is not checked. The assistant's opinions of a person ("you're testing me") go to a
+  human for review.
 - **Two modes are built but switched off:** shared expressions ("our long-running project") and memory of its own
   mistakes. Review found ambiguities in them that are not worth the risk yet.
 
