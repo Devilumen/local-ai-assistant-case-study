@@ -79,6 +79,18 @@ Otherwise, something recalled in a private chat would turn into a "local" group 
 - "I no longer work at A" does not mean "unemployed".
 - An edited message replaces the fact instead of adding a second vote for it.
 
+### A condition stays with its fact
+
+"I can work weekends, but only for double pay" and "I can work weekends" are different facts. A memory that loses the
+second half will be confidently wrong, and the source quote will not give it away: the source is real.
+
+- The extractor writes down **on what terms** a fact holds: "if…", "only for…", "as long as…".
+- If the condition got lost on the way into the record, the code does not save the fact. Better not to remember than to
+  remember wrong.
+- The condition itself does not become a fact: "I'll go if I get time off" does not mean the time off was granted.
+- A narrower statement replaces the old one. After "I run every day", the line "I run only when it's not raining" hides
+  the earlier fact instead of standing next to it.
+
 ### Unfinished stories
 
 The assistant remembers what someone was waiting for, what they feared, and how it ended:
@@ -102,7 +114,8 @@ All on synthetic data, with a local 125B MoE model on a single 16 GB GPU. Answer
 | Appropriate reply | 8/20 | **17/20** |
 | "Well, we played on Saturday" → "And you didn't forget the first line?" | — | **5/5** |
 | Invented outcome of a story | — | **0/24** |
-| Extractor: precision / recall | — | **100% / 91–92%** |
+| False premise corrected from memory | — | **8/8** |
+| Extractor: precision / recall, 123 facts | — | **99% / 93%** |
 
 Live checks:
 - **In a closed group:** a participant asked "what do you remember about me?". The assistant opened his card and
@@ -123,6 +136,27 @@ the traps: "I don't remember a dog. You have a cat, Pryanik." and "No."
 The same technique on a neutral agent is the
 [memory receipts example](https://github.com/Devilumen/devcore-acta/tree/main/examples/memory_receipts) in ACTA.
 
+### Right source, right meaning
+
+Memory receipts answer the question "was this said?". But an assistant can find the right record and still agree with a
+wrong question: "remind me, why am I against it?", when the person had said "I don't mind, if…".
+
+We tested four kinds of distortion: a condition turned into a refusal, a "maybe" turned into a decision, a friend's words
+credited to the person, a shifted date. Each story was asked about in three ways, twice each. A person scored the
+answers blind.
+
+| Question | Correct |
+| --- | --- |
+| With a false premise | **8 of 8**: the assistant corrected it from memory |
+| Neutral | **8 of 8** |
+| With a true premise (control: does it argue with everything?) | **7 of 8**; one answer added a detail of its own |
+
+**The weak spot was earlier, at the moment of writing.** In this test the memory was handed over ready and correct. When
+we checked the extractor itself, it was losing conditions: of four conditional statements it skipped three and saved one
+without its condition. That is where "A condition stays with its fact" came from.
+
+### Tests and reviews
+
 On top of that: more than 1,000 automated tests, including 113 golden traces of the turn loop. Each of the 8 stages went
 through an independent review by a second AI agent, 41 review reports in total.
 
@@ -132,8 +166,14 @@ through an independent review by a second AI agent, 41 review reports in total.
   across chats and over long distances.
 - **The model has its own habits.** It links "I bought new running shoes" to a marathon on its own, even without
   a hint. That is why automatic story hints are on only in the owner's private chat.
+- **On hard phrasing the extractor is clearly weaker.** We collected 16 separate lines with conditions, "maybe", other
+  people's opinions and numbers. Over three runs, 29 of the 32 saved facts are correct, but only 29 of 45 were found. When
+  a statement hangs on an "if", the extractor more often stays silent: only three of nine attempts were saved. In what it
+  did save, every "if…" and "only for…" was kept. The mistakes differ from run to run: a lost term (a mortgage "for
+  fifteen years"), a lost season, or someone else's opinion saved as a fact about the person.
 - **On an open question** ("what am I afraid of?") the model sometimes gives its own reading instead of the person's
-  words. That is the next step: keeping "you said" apart from "I think".
+  words. We tried a separate prompt instruction that keeps "you said" apart from "I think". The blind comparison was a
+  2:2 tie, so the prompt stayed as it was.
 - **How often the model opens a person card on its own in a group** has not been measured.
 - **The memory receipts check reads clauses** with "you said", "you have", "your" and second-person verbs. A bare
   phrase without a verb ("A cat, Pryanik.") is not checked. The assistant's opinions of a person ("you're testing me") go to a
@@ -147,5 +187,7 @@ through an independent review by a second AI agent, 41 review reports in total.
   before the search, or a leak is only a matter of time.
 - **Where a fact came from matters more than the fact.** "You told me", "I was told" and "I think" are three
   different things.
+- **A correct quote does not guarantee a correct fact.** Meaning is easiest to lose at the moment of writing, so both the
+  answer and the record itself need checking.
 - **A blind comparison is more honest than a feeling.** The first comparison showed no benefit. Only the second one
   found where the benefit is: across chats.
