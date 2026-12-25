@@ -25,6 +25,7 @@ Within its configured permissions, the assistant can select and use tools for co
 - **Memory of people:** Recognize a person across chats and recall what they said about themselves, with the source of every fact and rules for where it may be known.
 - **Context preservation:** Summarize conversations and update working memory for future use.
 - **Voice interaction:** Convert prepared text into speech and send it through Telegram.
+- **Live voice calls:** Talk over a Telegram call, stop when interrupted, and use memory, web search and reminders without hanging up.
 - **Speech recognition:** Transcribe incoming voice notes and respond to what was said.
 - **Image understanding:** Answer questions about photos and screenshots, taking the caption and the conversation into account.
 - **Reminders:** Set reminders and deliver them on time, backed by a real timer rather than a promise in the text.
@@ -117,6 +118,12 @@ See [Scaling Intelligence, Not Latency](docs/moe-on-16gb.md) for the memory budg
 ## Breaking the Latency Barrier
 
 From up to 1 min 45 s to a median of 9.5 s for the first reply — 10× faster on the same 16 GB GPU, with a 100× faster first token once the prompt cache was confirmed. The full path, including every hypothesis the measurements disproved: [Breaking the Latency Barrier](docs/speed.md).
+
+## One Second to Answer
+
+Live voice calls with the same assistant, on the same 16 GB GPU plus system RAM. In test calls, the time from the end of a phrase to the first sound of the answer went from 4.6 s to 1.1 s in less than a day. In an 11-minute real call the median was **0.8 s** (network excluded), and 21 of 27 answers began within one second. The large model, the memory and the tools all stayed.
+
+The path stage by stage, what exactly is measured, and the limitations: [One Second to Answer](docs/calls.md).
 
 ## Read the Web. Don't Obey It
 
